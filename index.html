@@ -3,60 +3,65 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="وب‌سایت رسمی ستار خدادادی؛ صدای زاگرس، خواننده موسیقی بختیاری">
   <meta name="theme-color" content="#090909">
-  <meta name="description" content="وب‌سایت رسمی ستار خدادادی؛ خواننده و ترانه‌سرای موسیقی بختیاری، صدای زاگرس.">
   <title>ستار خدادادی | صدای زاگرس</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header class="topbar">
-  <a class="brand" href="#home" aria-label="صفحه اصلی"><span class="brand-mark">س</span><span>ستار خدادادی<small>صدای زاگرس</small></span></a>
-  <button class="menu-toggle" id="menuToggle" aria-label="باز کردن فهرست" aria-expanded="false">☰</button>
-  <nav id="mainNav">
-    <a href="#home">خانه</a><a href="#about">درباره من</a><a href="#music">آهنگ‌ها</a>
-    <a href="#gallery">گالری</a><a href="#shows">اجراها</a><a href="#contact">ارتباط</a>
-  </nav>
-</header>
-<main>
-  <section class="hero" id="home">
-    <div class="hero-glow"></div>
-    <div class="hero-copy">
-      <p class="eyebrow">موسیقی بختیاری • از دل زاگرس</p>
-      <h1>صدای <em>زاگرس</em></h1>
-      <p class="hero-name">ستار خدادادی</p>
-      <p class="hero-desc">روایت عشق، زندگی و ریشه‌ها با نوای موسیقی بختیاری</p>
-      <div class="hero-actions"><a class="btn gold" href="#music">شنیدن آهنگ‌ها</a><a class="btn outline" href="#about">آشنایی بیشتر</a></div>
-    </div>
-    <div class="hero-seal" aria-hidden="true"><span>موسیقی</span><strong>بَختیاری</strong><span>صدای اصالت</span></div>
-  </section>
-  <section class="section about" id="about">
-    <div class="section-heading"><p class="eyebrow">درباره هنرمند</p><h2>از دل زاگرس، با صدای <em>احساس</em></h2></div>
-    <div class="about-panel"><div class="about-symbol">✦</div><div>
-      <p>ستار خدادادی، خواننده و ترانه‌سرای موسیقی بختیاری است؛ هنرمندی که با زبان و حال‌وهوای زادبوم خود، روایتگر عشق، دلتنگی، زندگی و فرهنگ مردم زاگرس است.</p>
-      <p>اجرای زنده در جشن‌ها و عروسی‌های بختیاری نیز بخشی از فعالیت هنری اوست؛ با احترام به اصالت موسیقی و پوشش و فرهنگ بختیاری.</p>
-    </div></div>
-  </section>
-  <section class="section music-section" id="music">
-    <div class="section-heading"><p class="eyebrow">آرشیو آثار</p><h2>آهنگ‌های <em>ستار خدادادی</em></h2><p class="muted">برای پخش یا دانلود، آهنگ موردنظرت را انتخاب کن.</p></div>
-    <div id="trackList" class="track-list" aria-live="polite"></div>
-    <p class="hint">برای اضافه‌کردن آهنگ، فایل MP3 را در پوشهٔ <code>assets/audio</code> قرار بده و مشخصاتش را در ابتدای فایل <code>script.js</code> وارد کن.</p>
-  </section>
-  <section class="section" id="gallery">
-    <div class="section-heading"><p class="eyebrow">تصاویر و ویدئوها</p><h2>گالری <em>هنری</em></h2></div>
-    <div id="photoGallery" class="gallery-grid"></div>
-    <div class="video-area"><h3>ویدئوها</h3><div id="videoGallery" class="video-grid"></div></div>
-    <p class="hint">عکس‌ها را در <code>assets/images</code> و ویدئوها را در <code>assets/video</code> بگذار و نام فایل را در <code>script.js</code> ثبت کن.</p>
-  </section>
-  <section class="section shows" id="shows">
-    <div class="section-heading"><p class="eyebrow">روی صحنه</p><h2>برنامه‌های <em>اجرا</em></h2></div>
-    <div class="show-panel"><span class="show-icon">♫</span><div><h3>اجرای زنده در مراسم و جشن‌های بختیاری</h3><p>برای هماهنگی اجرا، دعوت و اطلاع از برنامه‌های پیش‌رو از بخش ارتباط با من پیام بفرستید.</p></div></div>
-  </section>
-  <section class="section contact" id="contact">
-    <div class="section-heading"><p class="eyebrow">در ارتباط باشیم</p><h2>ارتباط با <em>ستار خدادادی</em></h2><p class="muted">راه‌های ارتباطی رسمی را پس از واردکردن نشانی‌های واقعی فعال کن.</p></div>
-    <div id="contactLinks" class="contact-links"></div>
-  </section>
-</main>
-<footer><a class="brand footer-brand" href="#home"><span class="brand-mark">س</span><span>ستار خدادادی<small>صدای زاگرس</small></span></a><p>تمام حقوق محتوای این وب‌سایت متعلق به صاحب اثر است.</p><a href="#home" class="back-top">بازگشت به بالا ↑</a></footer>
-<script src="script.js"></script>
+  <header class="site-header">
+    <a class="brand" href="#home"><span class="brand-mark">♪</span><span>ستار خدادادی<small>صدای زاگرس</small></span></a>
+    <button class="menu-toggle" aria-label="باز کردن منو" aria-expanded="false">☰</button>
+    <nav class="nav">
+      <a href="#home">خانه</a><a href="#about">درباره من</a><a href="#music">آهنگ‌ها</a>
+      <a href="#gallery">گالری تصاویر</a><a href="#videos">ویدئوها</a><a href="#contact">ارتباط</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero" id="home">
+      <div class="hero-content">
+        <p class="eyebrow">موسیقی اصیل بختیاری</p>
+        <h1>ستار خدادادی</h1>
+        <h2>صدای زاگرس</h2>
+        <p>روایت عشق، احساس و زندگی با نوای موسیقی بختیاری</p>
+        <a class="gold-button" href="#music">شنیدن آهنگ‌ها</a>
+      </div>
+      <div class="hero-note" aria-hidden="true">♪</div>
+    </section>
+
+    <section class="section about" id="about">
+      <p class="eyebrow">آشنایی با هنرمند</p>
+      <h2>درباره من</h2>
+      <p>من ستار خدادادی هستم؛ خواننده و ترانه‌سرای موسیقی بختیاری. با عشق به فرهنگ و موسیقی زاگرس می‌خوانم و در جشن‌ها و مراسم بختیاری، شادی و احساس را با صدایم همراه شما می‌کنم.</p>
+    </section>
+
+    <section class="section" id="music">
+      <p class="eyebrow">آثار صوتی</p><h2>آهنگ‌ها</h2>
+      <p class="section-intro">آهنگ‌های منتشرشده را از این بخش پخش یا دانلود کنید.</p>
+      <div id="track-list" class="media-grid"><p class="empty">هنوز آهنگی اضافه نشده است.</p></div>
+    </section>
+
+    <section class="section" id="gallery">
+      <p class="eyebrow">لحظه‌ها</p><h2>گالری تصاویر</h2>
+      <div id="image-list" class="media-grid"><p class="empty">هنوز تصویری اضافه نشده است.</p></div>
+    </section>
+
+    <section class="section" id="videos">
+      <p class="eyebrow">اجراها و نماهنگ‌ها</p><h2>ویدئوها</h2>
+      <div id="video-list" class="media-grid"><p class="empty">هنوز ویدئویی اضافه نشده است.</p></div>
+    </section>
+
+    <section class="section contact" id="contact">
+      <p class="eyebrow">در ارتباط باشیم</p><h2>ارتباط با من</h2>
+      <p>برای دعوت به اجرا، همکاری هنری و ارتباط، از راه‌های زیر استفاده کنید.</p>
+      <div id="social-links" class="social-links"><p class="empty">راه‌های ارتباطی به‌زودی اضافه می‌شوند.</p></div>
+    </section>
+  </main>
+  <footer><span>© <span id="year"></span> ستار خدادادی</span><span>با عشق به موسیقی زاگرس</span></footer>
+  <script src="script.js"></script>
 </body>
 </html>

@@ -1,95 +1,62 @@
-/*
-  راهنمای افزودن محتوا:
-  آهنگ: { title: "نام آهنگ", file: "assets/audio/song.mp3", description: "توضیح کوتاه" }
-  عکس: { src: "assets/images/photo.jpg", caption: "عنوان عکس" }
-  ویدئو: { src: "assets/video/clip.mp4", caption: "عنوان ویدئو" }
-  لینک ارتباطی: { label: "اینستاگرام", url: "https://..." }
-*/
+// برای اضافه‌کردن آهنگ، فایل MP3 را در assets/audio بگذارید و یک مورد به tracks اضافه کنید.
 const SITE_CONTENT = {
   tracks: [
-    // نمونه: { title: "نام آهنگ", file: "assets/audio/song.mp3", description: "موسیقی بختیاری" },
+    // نمونه: { title: "نام آهنگ", file: "assets/audio/song.mp3" }
   ],
-  photos: [
-    // نمونه: { src: "assets/images/photo-1.jpg", caption: "تصویر هنری" },
+  images: [
+    // نمونه: { title: "عنوان عکس", file: "assets/images/photo.jpg" }
   ],
   videos: [
-    // نمونه: { src: "assets/video/clip-1.mp4", caption: "اجرای زنده" },
+    // نمونه: { title: "عنوان ویدئو", file: "assets/video/clip.mp4" }
   ],
-  contacts: [
-    // نمونه: { label: "اینستاگرام", url: "https://instagram.com/your-account" },
-    // نمونه: { label: "تلگرام", url: "https://t.me/your-account" },
-    // نمونه: { label: "تماس", url: "tel:+989..." },
+  links: [
+    // نمونه: { title: "اینستاگرام", url: "https://instagram.com/yourpage" }
   ]
 };
 
-const $ = (selector) => document.querySelector(selector);
-
-function renderTracks() {
-  const target = $("#trackList");
-  if (!target) return;
-  if (!SITE_CONTENT.tracks.length) {
-    target.innerHTML = '<div class="empty-state">به‌زودی آهنگ‌های ستار خدادادی در این بخش قرار می‌گیرند.</div>';
+function addCard(container, html) {
+  const node = document.createElement("div");
+  node.className = "media-card";
+  node.innerHTML = html;
+  container.appendChild(node);
+}
+function renderList(id, items, renderer, emptyText) {
+  const root = document.getElementById(id);
+  root.innerHTML = "";
+  if (!items.length) {
+    root.innerHTML = `<p class="empty">${emptyText}</p>`;
     return;
   }
-  target.innerHTML = SITE_CONTENT.tracks.map((track, index) => `
-    <article class="track">
-      <span class="track-number">${String(index + 1).padStart(2, "0")}</span>
-      <div><h3>${escapeHTML(track.title)}</h3><p>${escapeHTML(track.description || "موسیقی بختیاری")}</p>
-      <audio controls preload="none"><source src="${safeURL(track.file)}" type="audio/mpeg">مرورگر شما از پخش صوت پشتیبانی نمی‌کند.</audio></div>
-      <a class="download-link" href="${safeURL(track.file)}" download>دانلود آهنگ</a>
-    </article>`).join("");
+  items.forEach(item => addCard(root, renderer(item)));
 }
-
-function renderPhotos() {
-  const target = $("#photoGallery");
-  if (!target) return;
-  target.innerHTML = SITE_CONTENT.photos.length
-    ? SITE_CONTENT.photos.map(photo => `<figure class="gallery-card"><img loading="lazy" src="${safeURL(photo.src)}" alt="${escapeHTML(photo.caption || "تصویر ستار خدادادی")}"><figcaption><p>${escapeHTML(photo.caption || "")}</p></figcaption></figure>`).join("")
-    : '<div class="empty-state gallery-empty">تصاویر گالری پس از بارگذاری در این بخش نمایش داده می‌شوند.</div>';
-}
-
-function renderVideos() {
-  const target = $("#videoGallery");
-  if (!target) return;
-  target.innerHTML = SITE_CONTENT.videos.length
-    ? SITE_CONTENT.videos.map(video => `<div class="video-card"><video controls preload="metadata"><source src="${safeURL(video.src)}" type="video/mp4">مرورگر شما از پخش ویدئو پشتیبانی نمی‌کند.</video><p>${escapeHTML(video.caption || "ویدئو")}</p></div>`).join("")
-    : '<div class="empty-state gallery-empty">ویدئوها پس از بارگذاری در این بخش نمایش داده می‌شوند.</div>';
-}
-
-function renderContacts() {
-  const target = $("#contactLinks");
-  if (!target) return;
-  target.innerHTML = SITE_CONTENT.contacts.length
-    ? SITE_CONTENT.contacts.map(item => `<a class="contact-link" href="${safeURL(item.url)}" target="_blank" rel="noopener noreferrer">${escapeHTML(item.label)}</a>`).join("")
-    : '<p class="empty-state">نشانی شبکه‌های اجتماعی و راه‌های تماس پس از ثبت لینک‌های واقعی نمایش داده می‌شوند.</p>';
-}
-
-function escapeHTML(value) {
-  return String(value).replace(/[&<>"']/g, char => ({
-    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-  })[char]);
-}
-function safeURL(value) {
-  const url = String(value || "");
-  if (/^(https?:\/\/|assets\/|tel:|mailto:)/i.test(url)) return escapeHTML(url);
-  return "#";
-}
-
-const menuToggle = $("#menuToggle");
-const mainNav = $("#mainNav");
-if (menuToggle && mainNav) {
-  menuToggle.addEventListener("click", () => {
-    const isOpen = mainNav.classList.toggle("open");
-    menuToggle.setAttribute("aria-expanded", String(isOpen));
-    menuToggle.setAttribute("aria-label", isOpen ? "بستن فهرست" : "باز کردن فهرست");
+renderList("track-list", SITE_CONTENT.tracks, item =>
+  `<h3>${item.title}</h3><audio controls preload="none" src="${item.file}"></audio><a class="download" href="${item.file}" download>دانلود آهنگ</a>`,
+  "هنوز آهنگی اضافه نشده است."
+);
+renderList("image-list", SITE_CONTENT.images, item =>
+  `<h3>${item.title}</h3><img loading="lazy" src="${item.file}" alt="${item.title}">`,
+  "هنوز تصویری اضافه نشده است."
+);
+renderList("video-list", SITE_CONTENT.videos, item =>
+  `<h3>${item.title}</h3><video controls preload="metadata" src="${item.file}"></video>`,
+  "هنوز ویدئویی اضافه نشده است."
+);
+const social = document.getElementById("social-links");
+social.innerHTML = "";
+if (SITE_CONTENT.links.length) {
+  SITE_CONTENT.links.forEach(item => {
+    const a = document.createElement("a");
+    a.href = item.url; a.textContent = item.title; a.target = "_blank"; a.rel = "noopener noreferrer";
+    social.appendChild(a);
   });
-  mainNav.querySelectorAll("a").forEach(link => link.addEventListener("click", () => {
-    mainNav.classList.remove("open");
-    menuToggle.setAttribute("aria-expanded", "false");
-  }));
+} else {
+  social.innerHTML = '<p class="empty">راه‌های ارتباطی به‌زودی اضافه می‌شوند.</p>';
 }
-
-renderTracks();
-renderPhotos();
-renderVideos();
-renderContacts();
+document.getElementById("year").textContent = new Date().getFullYear();
+const toggle = document.querySelector(".menu-toggle");
+const nav = document.querySelector(".nav");
+toggle.addEventListener("click", () => {
+  nav.classList.toggle("open");
+  toggle.setAttribute("aria-expanded", nav.classList.contains("open") ? "true" : "false");
+});
+nav.querySelectorAll("a").forEach(a => a.addEventListener("click", () => nav.classList.remove("open")));
