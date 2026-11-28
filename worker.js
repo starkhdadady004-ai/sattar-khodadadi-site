@@ -1,3 +1,5 @@
+import { S3Client, ListObjectsV2Command, GetObjectCommand, PutObjectCommand, DeleteObjectCommand } from "@aws-sdk/client-s3";
+
 const json = (data, status = 200) => new Response(JSON.stringify(data), {
   status, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" }
 });
@@ -25,34 +27,51 @@ function safeName(name) {
   const ext = (name.match(/\.[a-z0-9]{1,8}$/i) || [""])[0].toLowerCase();
   return crypto.randomUUID() + ext;
 }
+function getS3(env) {
+  if (!env.TIGRIS_ACCESS_KEY_ID || !env.TIGRIS_SECRET_ACCESS_KEY || !env.TIGRIS_BUCKET) return null;
+  return new S3Client({
+    region: "auto",
+    endpoint: "https://t3.storage.dev",
+    forcePathStyle: false,
+    credentials: { accessKeyId: env.TIGRIS_ACCESS_KEY_ID, secretAccessKey: env.TIGRIS_SECRET_ACCESS_KEY }
+  });
+}
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     if (url.pathname.startsWith("/api/") || url.pathname.startsWith("/media/")) {
-      if (!env.MEDIA_BUCKET) return json({error:"فضای ذخیره‌سازی هنوز در Cloudflare متصل نشده است."},503);
+      const s3 = getS3(env);
+      if (!s3) return json({error:"اتصال فضای ذخیره‌سازی Tigris هنوز در تنظیمات Worker کامل نشده است."},503);
+      const bucket = env.TIGRIS_BUCKET;
       if (url.pathname === "/api/media" && request.method === "GET") {
-        const listed = await env.MEDIA_BUCKET.list({limit:1000});
-        const items = listed.objects.map(o => ({
-          key:o.key, title:o.customMetadata?.title || o.key.split("/").pop(),
-          type:o.customMetadata?.type || o.key.split("/")[0],
-          contentType:o.httpMetadata?.contentType || "application/octet-stream",
-          uploadedAt:o.uploaded?.toISOString?.() || null,
-          url:"/media/" + o.key
+        const listed = await s3.send(new ListObjectsV2Command({Bucket:bucket,MaxKeys:1000}));
+        const items = await Promise.all((listed.Contents || []).map(async o => {
+          const key = o.Key || "";
+          const type = key.split("/")[0];
+          if (!["audio","images","video"].includes(type)) return null;
+          let title = key.split("/").pop();
+          let contentType = "application/octet-stream";
+          try {
+            const head = await s3.send(new GetObjectCommand({Bucket:bucket,Key:key,Range:"bytes=0-0"}));
+            contentType = head.ContentType || contentType;
+            title = head.Metadata?.title || title;
+            await head.Body?.cancel?.();
+          } catch {}
+          return {key,title,type,contentType,uploadedAt:o.LastModified?.toISOString?.() || null,url:"/media/"+encodeURIComponent(key).replace(/%2F/gi,"/")};
         }));
-        return json({items});
+        return json({items:items.filter(Boolean)});
       }
       if (url.pathname.startsWith("/media/") && request.method === "GET") {
         const key = decodeURIComponent(url.pathname.slice(7));
-        const object = await env.MEDIA_BUCKET.get(key);
-        if (!object) return new Response("Not found",{status:404});
+        const object = await s3.send(new GetObjectCommand({Bucket:bucket,Key:key}));
         const headers = new Headers();
-        object.writeHttpMetadata(headers);
-        headers.set("etag", object.httpEtag);
+        headers.set("content-type",object.ContentType || "application/octet-stream");
         headers.set("cache-control","public, max-age=3600");
-        return new Response(object.body,{headers});
+        if (object.ETag) headers.set("etag",object.ETag);
+        return new Response(object.Body.transformToWebStream(),{headers});
       }
       if (url.pathname === "/api/admin/login" && request.method === "POST") {
-        if (!env.ADMIN_PASSWORD) return json({error:"رمز مدیریت هنوز در تنظیمات Cloudflare ثبت نشده است."},503);
+        if (!env.ADMIN_PASSWORD) return json({error:"رمز مدیریت هنوز در تنظیمات Worker ثبت نشده است."},503);
         const body = await request.json().catch(()=>({}));
         if (typeof body.password !== "string" || body.password !== env.ADMIN_PASSWORD) return json({error:"رمز عبور نادرست است."},401);
         const payload = b64(enc.encode(JSON.stringify({exp:Date.now()+8*60*60*1000})));
@@ -69,16 +88,13 @@ export default {
           if (!(file instanceof File) || !title || !allowed[type]?.includes(file.type)) return json({error:"عنوان، نوع فایل یا قالب فایل معتبر نیست."},400);
           if (file.size > 100*1024*1024) return json({error:"حجم فایل نباید بیشتر از ۱۰۰ مگابایت باشد."},413);
           const key = type + "/" + safeName(file.name);
-          await env.MEDIA_BUCKET.put(key,file.stream(),{
-            httpMetadata:{contentType:file.type},
-            customMetadata:{title,type}
-          });
+          await s3.send(new PutObjectCommand({Bucket:bucket,Key:key,Body:file.stream(),ContentLength:file.size,ContentType:file.type,Metadata:{title}}));
           return json({ok:true,key});
         }
         if (url.pathname === "/api/admin/delete" && request.method === "POST") {
           const body = await request.json().catch(()=>({}));
           if (typeof body.key !== "string" || !/^(audio|images|video)\/[a-f0-9-]+\.[a-z0-9]{1,8}$/i.test(body.key)) return json({error:"شناسه فایل معتبر نیست."},400);
-          await env.MEDIA_BUCKET.delete(body.key);
+          await s3.send(new DeleteObjectCommand({Bucket:bucket,Key:body.key}));
           return json({ok:true});
         }
       }
