@@ -10,10 +10,10 @@ function addCard(container, html) {
   node.innerHTML = html;
   container.appendChild(node);
 }
-function renderList(id, items, renderer, emptyText) {
+function renderList(id, type, items, renderer, emptyText) {
   const root = document.getElementById(id);
   root.replaceChildren();
-  const filtered = items.filter(item => item.type === id);
+  const filtered = items.filter(item => item.type === type);
   if (!filtered.length) {
     const p=document.createElement("p");p.className="empty";p.textContent=emptyText;root.append(p);return;
   }
@@ -24,15 +24,15 @@ function escapeHtml(value) {
 }
 async function renderMedia() {
   const items = await loadSiteContent();
-  renderList("track-list",items,item =>
+  renderList("track-list","audio",items,item =>
     `<h3>${escapeHtml(item.title)}</h3><audio controls preload="none" src="${item.url}"></audio><a class="download" href="${item.url}" download>دانلود آهنگ</a>`,
     "هنوز آهنگی اضافه نشده است."
   );
-  renderList("image-list",items,item =>
+  renderList("image-list","images",items,item =>
     `<h3>${escapeHtml(item.title)}</h3><img loading="lazy" src="${item.url}" alt="${escapeHtml(item.title)}">`,
     "هنوز تصویری اضافه نشده است."
   );
-  renderList("video-list",items,item =>
+  renderList("video-list","video",items,item =>
     `<h3>${escapeHtml(item.title)}</h3><video controls preload="metadata" src="${item.url}"></video>`,
     "هنوز ویدئویی اضافه نشده است."
   );
