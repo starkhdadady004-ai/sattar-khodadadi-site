@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090909"><title>مدیریت سایت | ستار خدادادی</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="admin-page">
+<header class="site-header"><a class="brand" href="/"><span class="brand-mark">♪</span><span>ستار خدادادی<small>مدیریت سایت</small></span></a><a class="nav-home" href="/">بازگشت به سایت</a></header>
+<main class="admin-wrap">
+<section class="admin-panel">
+<p class="eyebrow">مدیریت محتوای سایت</p><h1>پنل مدیریت</h1>
+<div id="login-box"><p>برای مدیریت آهنگ‌ها، تصاویر و ویدئوها رمز عبور را وارد کنید.</p><form id="login-form"><label for="password">رمز مدیریت</label><input id="password" type="password" autocomplete="current-password" required><button class="gold-button" type="submit">ورود به پنل</button></form></div>
+<div id="dashboard" hidden>
+<div class="admin-toolbar"><h2>افزودن محتوای جدید</h2><button id="logout" type="button" class="outline-button">خروج</button></div>
+<form id="upload-form">
+<label for="media-title">عنوان</label><input id="media-title" name="title" maxlength="120" required placeholder="مثلاً آهنگ مادر">
+<label for="media-type">نوع محتوا</label><select id="media-type" name="type"><option value="audio">آهنگ صوتی (MP3)</option><option value="images">تصویر</option><option value="video">ویدئو</option></select>
+<label for="media-file">انتخاب فایل از گوشی</label><input id="media-file" name="file" type="file" accept="audio/*" required>
+<button class="gold-button" type="submit">آپلود و انتشار در سایت</button>
+</form>
+<p id="admin-status" role="status"></p>
+<h2>محتوای منتشرشده</h2><div id="managed-list" class="managed-list"></div>
+</div>
+</section></main>
+<script src="admin.js"></script>
+</body></html>
