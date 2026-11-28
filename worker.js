@@ -1,4 +1,4 @@
-import { S3Client, ListObjectsV2Command, GetObjectCommand, PutObjectCommand, DeleteObjectCommand } from "@aws-sdk/client-s3";
+import { S3Client, ListObjectsV2Command, GetObjectCommand, HeadObjectCommand, PutObjectCommand, DeleteObjectCommand } from "@aws-sdk/client-s3";
 
 const json = (data, status = 200) => new Response(JSON.stringify(data), {
   status, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" }
@@ -52,10 +52,9 @@ export default {
           let title = key.split("/").pop();
           let contentType = "application/octet-stream";
           try {
-            const head = await s3.send(new GetObjectCommand({Bucket:bucket,Key:key,Range:"bytes=0-0"}));
+            const head = await s3.send(new HeadObjectCommand({Bucket:bucket,Key:key}));
             contentType = head.ContentType || contentType;
             title = head.Metadata?.title || title;
-            await head.Body?.cancel?.();
           } catch {}
           return {key,title,type,contentType,uploadedAt:o.LastModified?.toISOString?.() || null,url:"/media/"+encodeURIComponent(key).replace(/%2F/gi,"/")};
         }));
