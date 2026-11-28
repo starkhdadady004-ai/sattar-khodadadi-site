@@ -5,11 +5,5 @@
   "assets": {
     "directory": ".",
     "binding": "ASSETS"
-  },
-  "r2_buckets": [
-    {
-      "binding": "MEDIA_BUCKET",
-      "bucket_name": "sattar-khodadadi-media"
-    }
-  ]
+  }
 }
